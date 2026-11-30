@@ -7,7 +7,12 @@ const taskList = document.getElementById('task-list');
 const taskCount = document.getElementById('task-count');
 const emptyMessage = document.getElementById('empty-message');
 
-let tasks = [];
+// Recupera as tarefas salvas no navegador
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+function saveTasks() {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+}
 
 function updateTasks() {
     taskList.innerHTML = '';
@@ -32,15 +37,19 @@ function updateTasks() {
 
         const completeButton = document.createElement('button');
         completeButton.textContent = task.completed ? 'Desfazer' : 'Concluir';
+
         completeButton.onclick = () => {
             tasks = toggleTask(tasks, task.id);
+            saveTasks();
             updateTasks();
         };
 
         const deleteButton = document.createElement('button');
         deleteButton.textContent = 'Excluir';
+
         deleteButton.onclick = () => {
             tasks = deleteTask(tasks, task.id);
+            saveTasks();
             updateTasks();
         };
 
@@ -58,6 +67,8 @@ form.addEventListener('submit', (event) => {
     event.preventDefault();
 
     tasks = addTask(tasks, input.value);
+    saveTasks();
+
     input.value = '';
     input.focus();
 
